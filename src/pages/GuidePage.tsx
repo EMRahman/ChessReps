@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Kbd } from '../components/ui';
 import { href } from '../lib/router';
-import { getProgress, normalizeProgress, progressActions } from '../lib/storage';
+import { getProgress, parseProgressExport, progressActions, type Progress } from '../lib/storage';
 
 const PRINCIPLES: { title: string; body: string }[] = [
   {
@@ -50,13 +50,15 @@ export function GuidePage() {
   }
 
   async function importProgress(file: File) {
+    let data: Progress;
     try {
-      const data = normalizeProgress(JSON.parse(await file.text()));
-      progressActions.replaceAll(data);
-      setMessage(`Imported progress for ${Object.keys(data.cards).length} lines.`);
+      data = parseProgressExport(JSON.parse(await file.text()));
     } catch {
-      setMessage('That file is not a ChessReps progress file.');
+      setMessage('That file is not a ChessReps progress file. Your progress has not been changed.');
+      return;
     }
+    progressActions.replaceAll(data);
+    setMessage(`Imported progress for ${Object.keys(data.cards).length} lines.`);
   }
 
   return (

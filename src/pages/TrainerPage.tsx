@@ -11,6 +11,7 @@ import { lichessAnalysisUrl } from '../lib/links';
 import { movePrefix } from '../lib/movetext';
 import { drillQueue, dueLines, learnQueue } from '../lib/queue';
 import { href, type Route } from '../lib/router';
+import { firstRunPerLine, nextStep, type NextStep } from '../lib/session';
 import { playSound } from '../lib/sound';
 import { describeDue, type Card } from '../lib/srs';
 import { getProgress, progressActions, useProgress, type Settings } from '../lib/storage';
@@ -129,7 +130,7 @@ export function TrainerPage({ route }: { route: TrainRoute }) {
       back={session.back}
       position={position}
       sessionProgress={{ done: index, total: session.lines.length }}
-      hasNext={index + 1 < session.lines.length}
+      next={nextStep(index, session.lines.length)}
       onFinished={record}
       onNext={next}
       onRetry={retry}
@@ -146,7 +147,8 @@ interface LineTrainerProps {
   back: { href: string; label: string };
   position?: string;
   sessionProgress: { done: number; total: number };
-  hasNext: boolean;
+  /** Where Next (N) goes once the line is done; null ends a single-line session with Done. */
+  next: NextStep;
   onFinished: (outcome: Outcome) => void;
   onNext: () => void;
   onRetry: (mode: TrainMode) => void;
@@ -161,7 +163,7 @@ function LineTrainer({
   back,
   position,
   sessionProgress,
-  hasNext,
+  next,
   onFinished,
   onNext,
   onRetry,
@@ -229,12 +231,12 @@ function LineTrainer({
     }
   }, [state, mode, line, onFinished, settings.sound]);
 
-  // Clean drills can roll straight on to the next line.
+  // Clean drills can roll straight on to the next line, or to the summary after the last one.
   useEffect(() => {
-    if (!finish || !settings.autoNext || !hasNext || mode !== 'drill' || finish.result?.slips !== 0) return;
+    if (!finish || !settings.autoNext || !next || mode !== 'drill' || finish.result?.slips !== 0) return;
     const t = window.setTimeout(onNext, 900);
     return () => window.clearTimeout(t);
-  }, [finish, settings.autoNext, hasNext, mode, onNext]);
+  }, [finish, settings.autoNext, next, mode, onNext]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -244,13 +246,13 @@ function LineTrainer({
       const k = e.key.toLowerCase();
       if (k === 'h') dispatch({ type: 'hint' });
       else if (k === 'r') onRetry(mode);
-      else if ((k === 'n' || k === 'enter') && finish && hasNext) onNext();
+      else if ((k === 'n' || k === 'enter') && finish && next) onNext();
       else return;
       e.preventDefault();
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [finish, hasNext, mode, onNext, onRetry]);
+  }, [finish, next, mode, onNext, onRetry]);
 
   const dests = useMemo(
     () => (state.status === 'yours' && !flash ? legalDests(fen, line.side) : new Map<Square, Square[]>()),
@@ -373,7 +375,7 @@ function LineTrainer({
             mode={mode}
             finish={finish}
             line={line}
-            hasNext={hasNext}
+            next={next}
             onNext={onNext}
             onRetry={onRetry}
             back={back}
@@ -409,7 +411,7 @@ function FinishCard({
   mode,
   finish,
   line,
-  hasNext,
+  next,
   onNext,
   onRetry,
   back,
@@ -417,7 +419,7 @@ function FinishCard({
   mode: TrainMode;
   finish: { result: DrillResult | null; card?: Card };
   line: Line;
-  hasNext: boolean;
+  next: NextStep;
   onNext: () => void;
   onRetry: (mode: TrainMode) => void;
   back: { href: string; label: string };
@@ -453,9 +455,9 @@ function FinishCard({
             Drill again
           </button>
         )}
-        {hasNext ? (
+        {next ? (
           <button type="button" className={`button${mode === 'drill' ? ' primary' : ''}`} onClick={onNext}>
-            Next line <Kbd>N</Kbd>
+            {next === 'line' ? 'Next line' : 'Finish session'} <Kbd>N</Kbd>
           </button>
         ) : (
           <a className="button" href={back.href}>
@@ -537,7 +539,8 @@ function TrainerSettings({ settings, mode }: { settings: Settings; mode: TrainMo
 }
 
 function SessionSummary({ session, outcomes }: { session: Session; outcomes: Outcome[] }) {
-  const drilled = outcomes.filter((o) => o.mode === 'drill' && o.result);
+  const runs = firstRunPerLine(outcomes);
+  const drilled = runs.filter((o) => o.mode === 'drill' && o.result);
   const clean = drilled.filter((o) => o.result!.slips === 0).length;
   const slipped = drilled.filter((o) => o.result!.slips > 0);
   return (
@@ -545,15 +548,15 @@ function SessionSummary({ session, outcomes }: { session: Session; outcomes: Out
       <h1>Session complete</h1>
       <p className="lede">
         {drilled.length > 0
-          ? `${clean} of ${drilled.length} drilled line${drilled.length === 1 ? '' : 's'} played cleanly.`
-          : `${outcomes.length} line${outcomes.length === 1 ? '' : 's'} learned. Drill them from memory next.`}
+          ? `${clean} of ${drilled.length} drilled line${drilled.length === 1 ? '' : 's'} played cleanly first time.`
+          : `${runs.length} line${runs.length === 1 ? '' : 's'} learned. Drill them from memory next.`}
       </p>
       {slipped.length > 0 && (
         <>
-          <h2>Coming back soon</h2>
+          <h2>Lines you slipped on</h2>
           <ul>
-            {slipped.map((o, i) => (
-              <li key={`${o.line.key}-${i}`}>
+            {slipped.map((o) => (
+              <li key={o.line.key}>
                 <a href={href({ name: 'train', mode: 'drill', courseId: o.line.courseId, lineId: o.line.id })}>{o.line.name}</a>{' '}
                 <span className="muted">
                   ({o.result!.slips} slip{o.result!.slips === 1 ? '' : 's'})
@@ -567,9 +570,11 @@ function SessionSummary({ session, outcomes }: { session: Session; outcomes: Out
         <a className="button primary" href={session.back.href}>
           Back to {session.back.label}
         </a>
-        <a className="button" href={href({ name: 'home' })}>
-          All courses
-        </a>
+        {session.back.href !== href({ name: 'home' }) && (
+          <a className="button" href={href({ name: 'home' })}>
+            All courses
+          </a>
+        )}
       </div>
     </div>
   );

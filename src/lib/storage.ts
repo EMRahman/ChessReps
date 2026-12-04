@@ -91,6 +91,26 @@ export function normalizeProgress(raw: unknown): Progress {
   return { version: 1, cards, stats, settings };
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Accepts only a ChessReps progress export (what the Export button writes) and throws on anything else:
+ * another app's JSON, `{}`, `null` or a damaged file. Importing replaces the whole save, so a wrong file
+ * must never get as far as normalizeProgress, which would quietly turn it into empty progress.
+ */
+export function parseProgressExport(raw: unknown): Progress {
+  if (!isRecord(raw) || raw.version !== 1 || !isRecord(raw.cards) || !isRecord(raw.stats) || !isRecord(raw.settings)) {
+    throw new Error('Not a ChessReps progress export.');
+  }
+  for (const card of Object.values(raw.cards)) {
+    if (!isRecord(card) || !Number.isFinite(card.due) || !Number.isFinite(card.ease)) {
+      throw new Error('The progress export contains a damaged line.');
+    }
+  }
+  return normalizeProgress(raw);
+}
+
 function load(): Progress {
   try {
     const text = localStorage.getItem(KEY);
