@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import stockfishLicense from 'stockfish/Copying.txt?url&no-inline';
 import { Kbd } from '../components/ui';
 import { href } from '../lib/router';
 import { getProgress, parseProgressExport, progressActions, type Progress } from '../lib/storage';
@@ -87,6 +88,13 @@ export function GuidePage() {
           </dd>
         </div>
       </dl>
+
+      <h2>Optimal Opening Reps</h2>
+      <p>
+        Play one to three opening moves as White or Black. Choose the opponent’s moves to practise a particular reply,
+        or let Stockfish play them. Each suggestion includes an idea and a sample line. The percentages estimate results
+        in Stockfish self-play, where draws are common.
+      </p>
 
       <h2>Spaced repetition</h2>
       <p>
@@ -210,6 +218,11 @@ export function GuidePage() {
             Stockfish
           </a>
           . Analysis links open the free Lichess analysis board.
+        </li>
+        <li>
+          Optimal Opening Reps uses the single-threaded Stockfish.js 19 Lite engine in your browser.{' '}
+          <a href="https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.1" target="_blank" rel="noreferrer">Source and build files</a>{' · '}
+          <a href={stockfishLicense} target="_blank" rel="noreferrer">GPL-3.0 licence</a>
         </li>
       </ul>
     </div>

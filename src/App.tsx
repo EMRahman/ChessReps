@@ -8,6 +8,7 @@ import { CoursePage } from './pages/CoursePage';
 import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
 import { NotFound } from './pages/NotFound';
+import { OpeningRepsPage } from './pages/OpeningRepsPage';
 import { TrainerPage } from './pages/TrainerPage';
 
 export function App() {
@@ -24,6 +25,9 @@ export function App() {
   switch (route.name) {
     case 'home':
       page = <HomePage />;
+      break;
+    case 'opening-reps':
+      page = <OpeningRepsPage />;
       break;
     case 'course':
       page = <CoursePage courseId={route.courseId} />;
@@ -50,6 +54,9 @@ export function App() {
         <nav className="site-nav" aria-label="Main">
           <a href={href({ name: 'home' })} aria-current={route.name === 'home' ? 'page' : undefined}>
             Courses
+          </a>
+          <a href={href({ name: 'opening-reps' })} aria-current={route.name === 'opening-reps' ? 'page' : undefined}>
+            Opening reps
           </a>
           <a href={href({ name: 'review' })} aria-current={route.name === 'review' ? 'page' : undefined}>
             Review{due > 0 && <span className="nav-count">{due}</span>}

@@ -6,8 +6,7 @@
 // In courses marked playable or dubious, a taught move marked !? or ?! is a deliberate gambit or trap-setting
 // move: it is listed as a note instead of a flag, so the cost stays visible.
 //
-// Stockfish is GPL-licensed and large, so it is not a dependency of the site. Install it on demand:
-//   npm install --no-save stockfish
+// The app ships only the Lite browser build. This script uses the full engine from the same package:
 //   node scripts/engine-check.mjs [depth=16] [courseId,courseId...]
 //
 // A full run (all courses, depth 16) takes about 10 minutes on a 10-core laptop.
@@ -27,7 +26,7 @@ let stockfishPath;
 try {
   stockfishPath = require('stockfish').findEngine('full');
 } catch {
-  console.error('Stockfish not found. Run: npm install --no-save stockfish');
+  console.error('Stockfish not found. Run: npm install');
   process.exit(1);
 }
 const { Chess } = require('chess.js');

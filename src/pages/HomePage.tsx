@@ -33,6 +33,9 @@ export function HomePage() {
                 Start with the Fried Liver
               </a>
             )}
+            <a className="button" href={href({ name: 'opening-reps' })}>
+              Optimal Opening Reps
+            </a>
             <a className="button" href={href({ name: 'guide' })}>
               How it works
             </a>

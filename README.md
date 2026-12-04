@@ -50,6 +50,7 @@ The attacking courses link to the matching defence. For example, the Fried Liver
 
 ## How training works
 
+- **Optimal Opening Reps** lets you play your first one to three moves as White or Black. Stockfish ranks up to three options by estimated win probability in engine self-play. Each comes with a brief explanation and a sample line. Let the engine reply or enter the opponent’s moves yourself.
 - **Watch**: step through a line with the notes (← → keys).
 - **Learn**: play the moves yourself with an arrow showing the way. The opponent's replies are played for you.
 - **Drill**: play from memory. A wrong move, a hint (H) or a timeout counts as one slip per move.
@@ -68,7 +69,6 @@ Opening advice is only useful if it's right, so the lines are checked three ways
 To re-run the engine check after editing content (a full run takes about 10 minutes on a 10-core laptop):
 
 ```sh
-npm install --no-save stockfish
 node scripts/engine-check.mjs            # all courses, depth 16
 node scripts/engine-check.mjs 18 traxler # one course, deeper
 ```
@@ -94,5 +94,5 @@ Stack: Vite, React and TypeScript, with a hand-written board component. It's a s
 
 - Chess pieces: [Cburnett](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), via Wikimedia Commons, used under the BSD licence option of their multi-licence.
 - Move generation and validation: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause).
-- Content verification: [Stockfish](https://stockfishchess.org/) 19 (GPL-3.0). It's a development tool only and is not shipped with the site.
+- Content verification uses [Stockfish](https://stockfishchess.org/) 19. Optimal Opening Reps loads the single-threaded Lite browser build from [Stockfish.js 19.0.1](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.1) (GPL-3.0).
 - "Analyse" links open the position on [Lichess](https://lichess.org/analysis).
