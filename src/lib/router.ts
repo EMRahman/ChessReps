@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 export type Route =
   | { name: 'home' }
+  | { name: 'opening-reps' }
   | { name: 'course'; courseId: string }
   | { name: 'train'; mode: 'learn' | 'drill' | 'watch'; courseId: string; lineId?: string }
   | { name: 'review' }
@@ -13,6 +14,7 @@ export function parseHash(hash: string): Route {
   const parts = path ? path.split('/').map(decodeURIComponent) : [];
   if (parts.length === 0) return { name: 'home' };
   const [head, a, b] = parts;
+  if (head === 'opening-reps' && parts.length === 1) return { name: 'opening-reps' };
   if (head === 'course' && a && parts.length === 2) return { name: 'course', courseId: a };
   if ((head === 'learn' || head === 'drill' || head === 'watch') && a && parts.length <= 3) {
     if (head === 'watch' && !b) return { name: 'notfound', path };
@@ -27,6 +29,8 @@ export function href(route: Route): string {
   switch (route.name) {
     case 'home':
       return '#/';
+    case 'opening-reps':
+      return '#/opening-reps';
     case 'course':
       return `#/course/${encodeURIComponent(route.courseId)}`;
     case 'train':
