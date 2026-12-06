@@ -91,7 +91,7 @@ export function GuidePage() {
 
       <h2>Optimal Opening Reps</h2>
       <p>
-        Play one to three opening moves as White or Black. Choose the opponent’s moves to practise a particular reply,
+        Play one to ten opening moves as White or Black. Choose the opponent’s moves to practise a particular reply,
         or let Stockfish play them. Each suggestion includes an idea and a sample line. The percentages estimate results
         in Stockfish self-play, where draws are common.
       </p>

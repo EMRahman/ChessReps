@@ -4,7 +4,13 @@ import { Board } from '../components/Board';
 import { MoveList } from '../components/MoveList';
 import { checkedKing, legalDests, resolveMove } from '../lib/chessUtil';
 import { searchOpening } from '../lib/openingEngine';
-import { openingOptions, type OpeningOption } from '../lib/openingReps';
+import {
+  DEFAULT_OPENING_MOVES,
+  MAX_OPENING_MOVES,
+  OPENING_MOVE_LIMITS,
+  openingOptions,
+  type OpeningOption,
+} from '../lib/openingReps';
 import { playSound } from '../lib/sound';
 import { useProgress } from '../lib/storage';
 import { START_FEN, type Ply, type Side } from '../lib/types';
@@ -13,7 +19,7 @@ const SIDE_NAME = { w: 'White', b: 'Black' } as const;
 
 export function OpeningRepsPage() {
   const [side, setSide] = useState<Side>('w');
-  const [moveLimit, setMoveLimit] = useState(3);
+  const [moveLimit, setMoveLimit] = useState(DEFAULT_OPENING_MOVES);
   const [autoReply, setAutoReply] = useState(true);
   const [plies, setPlies] = useState<Ply[]>([]);
   const [animationKey, setAnimationKey] = useState(0);
@@ -117,7 +123,7 @@ export function OpeningRepsPage() {
       <header className="opening-header">
         <div>
           <h1>Optimal Opening Reps</h1>
-          <p className="muted">Play the first few moves and see which options Stockfish favours and why.</p>
+          <p className="muted">Play up to {MAX_OPENING_MOVES} opening moves and see which options Stockfish favours and why.</p>
         </div>
         <div className="opening-setup">
           <div className="opening-side" role="group" aria-label="Play as">
@@ -131,9 +137,9 @@ export function OpeningRepsPage() {
           <div className="opening-field">
             <label htmlFor="opening-length">Your moves</label>
             <select id="opening-length" value={moveLimit} onChange={(event) => { setMoveLimit(Number(event.target.value)); restart(); }}>
-              <option value={1}>1</option>
-              <option value={2}>2</option>
-              <option value={3}>3</option>
+              {OPENING_MOVE_LIMITS.map((limit) => (
+                <option key={limit} value={limit}>{limit}</option>
+              ))}
             </select>
           </div>
           <div className="opening-field">
