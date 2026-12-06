@@ -3,6 +3,10 @@ import type { OpeningVariation } from './openingEngine';
 import { formatMoves } from './movetext';
 import type { Ply, Side } from './types';
 
+export const DEFAULT_OPENING_MOVES = 3;
+export const MAX_OPENING_MOVES = 10;
+export const OPENING_MOVE_LIMITS = Array.from({ length: MAX_OPENING_MOVES }, (_, index) => index + 1);
+
 const PIECE: Record<PieceSymbol, string> = {
   p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king',
 };

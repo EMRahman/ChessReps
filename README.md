@@ -50,7 +50,7 @@ The attacking courses link to the matching defence. For example, the Fried Liver
 
 ## How training works
 
-- **Optimal Opening Reps** lets you play your first one to three moves as White or Black. Stockfish ranks up to three options by estimated win probability in engine self-play. Each comes with a brief explanation and a sample line. Let the engine reply or enter the opponent’s moves yourself.
+- **Optimal Opening Reps** lets you play your first one to ten moves as White or Black. Stockfish ranks up to three options by estimated win probability in engine self-play. Each comes with a brief explanation and a sample line. Let the engine reply or enter the opponent’s moves yourself.
 - **Watch**: step through a line with the notes (← → keys).
 - **Learn**: play the moves yourself with an arrow showing the way. The opponent's replies are played for you.
 - **Drill**: play from memory. A wrong move, a hint (H) or a timeout counts as one slip per move.

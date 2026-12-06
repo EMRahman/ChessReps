@@ -1,7 +1,12 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { collectOpeningVariations } from './openingEngine';
-import { openingOptions } from './openingReps';
+import {
+  DEFAULT_OPENING_MOVES,
+  MAX_OPENING_MOVES,
+  OPENING_MOVE_LIMITS,
+  openingOptions,
+} from './openingReps';
 
 describe('opening recommendations', () => {
   it('ranks wins from the same completed search depth', () => {
@@ -33,5 +38,22 @@ describe('opening recommendations', () => {
     const [option] = openingOptions(chess.fen(), variations.results());
     expect(option).toMatchObject({ line: '2...Qh4#', win: 1000, draw: 0 });
     expect(option.idea).toContain('checkmate');
+  });
+
+  it('supports opening reps up to 10 moves', () => {
+    expect(DEFAULT_OPENING_MOVES).toBe(3);
+    expect(MAX_OPENING_MOVES).toBe(10);
+    expect(OPENING_MOVE_LIMITS).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+
+    const chess = new Chess();
+    for (const san of [
+      'e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4', 'Nf6', 'O-O', 'Be7',
+      'Re1', 'b5', 'Bb3', 'd6', 'c3', 'O-O', 'h3', 'Na5',
+    ]) {
+      chess.move(san);
+    }
+    const [option] = openingOptions(chess.fen(), [{ win: 80, draw: 900, moves: ['b3c2', 'c7c5', 'd2d4'] }]);
+    expect(option.move.san).toBe('Bc2');
+    expect(option.line).toBe('10.Bc2 c5 11.d4');
   });
 });
